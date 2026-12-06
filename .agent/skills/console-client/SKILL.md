@@ -1,6 +1,6 @@
 ---
 name: console-client
-description: Cài đặt Client dạng Console App gọi Order API bằng HttpClient: lấy menu, tạo đơn, đọc lại đơn, cố ý gửi yêu cầu sai để quan sát 400, kiểm tra mã trạng thái và đọc ApiError. Dùng sau khi Order API đã chạy được. Không nhận thông báo realtime.
+description: Cài đặt Client dạng Console App gọi Order API bằng HttpClient: lấy menu, tạo đơn, đọc lại đơn, cố ý gửi yêu cầu sai để quan sát 400, kiểm tra mã trạng thái và đọc ApiError. Dùng sau khi Order API đã chạy được. Phần nhận thông báo realtime do skill `realtime-notification` làm.
 ---
 
 # Client Console: gọi REST API
@@ -9,7 +9,7 @@ Trước khi làm: đọc `project-guardrails` và `coding-convention.md`. `orde
 
 ## Phạm vi
 Làm: luồng 4 bước gọi Order API, xử lý thành công và lỗi.
-Không làm: kết nối SignalR, nhận thông báo realtime, vòng lặp tương tác, menu lựa chọn.
+Không làm: vòng lặp tương tác, menu lựa chọn. Kết nối SignalR và nhận thông báo realtime thuộc skill `realtime-notification`, không làm ở đây.
 
 ## Cấu hình
 - URL của Order API lấy từ biến môi trường `Services__OrderApiUrl`. Thiếu biến thì in lỗi tiếng Việt rõ ràng và thoát với mã khác 0. Không đặt URL mặc định trong mã.

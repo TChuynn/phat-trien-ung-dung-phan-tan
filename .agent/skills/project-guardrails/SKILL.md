@@ -9,7 +9,7 @@ Nguồn sự thật duy nhất là `coding-convention.md` ở thư mục gốc. 
 
 ## 1. Giữ đúng phạm vi
 - Chỉ làm đúng việc mà skill hoặc yêu cầu hiện tại nêu. Không làm trước phần của giai đoạn sau.
-- Ngoài phạm vi ở giai đoạn này: publish hoặc consume RabbitMQ, SignalR, logic xử lý của Kitchen Worker, chuyển trạng thái `Preparing`/`Ready`/`Cancelled`, xác thực, phân trang, lọc, Swagger/OpenAPI, health endpoint.
+- Ngoài phạm vi ở giai đoạn này: publish hoặc consume RabbitMQ, logic xử lý của Kitchen Worker, việc bếp chuyển trạng thái `Preparing`/`Ready`/`Cancelled`, xác thực, phân trang, lọc, Swagger/OpenAPI, health endpoint. SignalR chỉ được làm khi đang dùng skill `realtime-notification`.
 - Không tạo stub, interface rỗng hay hàm "để dành sau". Phần chưa làm thì không có mặt trong mã.
 - Không đổi công nghệ đã chốt trong `coding-convention.md` (PostgreSQL + EF Core, SignalR, RabbitMQ.Client, Console App).
 
