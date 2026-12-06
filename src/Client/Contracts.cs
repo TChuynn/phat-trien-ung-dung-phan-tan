@@ -16,3 +16,5 @@ public record OrderDto(
 public record OrderItemDto(int MenuItemId, string MenuItemName, int Quantity);
 
 public record ApiError(string Code, string Message);
+
+public record OrderStatusMessage(Guid OrderId, string Status, DateTimeOffset UpdatedAt);
