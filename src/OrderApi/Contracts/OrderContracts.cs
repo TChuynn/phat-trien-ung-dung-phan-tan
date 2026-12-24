@@ -22,4 +22,5 @@ public static class ErrorCodes
     public const string InvalidOrder = "INVALID_ORDER";
     public const string InvalidMenuItem = "INVALID_MENU_ITEM";
     public const string OrderNotFound = "ORDER_NOT_FOUND";
+    public const string QueueUnavailable = "QUEUE_UNAVAILABLE";
 }

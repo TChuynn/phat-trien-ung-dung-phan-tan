@@ -1,6 +1,9 @@
+using Contracts;
 using Microsoft.EntityFrameworkCore;
 using OrderApi.Contracts;
+using OrderApi.Messaging;
 using Persistence;
+using RabbitMQ.Client.Exceptions;
 
 namespace OrderApi.Endpoints;
 
@@ -18,7 +21,9 @@ public static class OrderEndpoints
     private static async Task<IResult> CreateOrderAsync(
         CreateOrderRequest request,
         AppDbContext db,
-        ILoggerFactory loggerFactory)
+        RabbitMqPublisher publisher,
+        ILoggerFactory loggerFactory,
+        CancellationToken cancellationToken)
     {
         var logger = loggerFactory.CreateLogger(typeof(OrderEndpoints).FullName!);
         var itemCount = request.Items?.Count ?? 0;
@@ -74,12 +79,53 @@ public static class OrderEndpoints
         };
 
         db.Orders.Add(order);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Đã lưu đơn {OrderId} ở trạng thái {Status}", order.Id, order.Status);
 
+        try
+        {
+            await publisher.PublishOrderAsync(
+                new KitchenOrderMessage(order.Id, order.OrderedAt),
+                cancellationToken);
+
+            logger.LogInformation(
+                "Đã gửi đơn {OrderId} vào hàng đợi {QueueName}",
+                order.Id,
+                MessagingNames.KitchenOrdersQueue);
+        }
+        catch (BrokerUnreachableException ex)
+        {
+            return await HandlePublishFailureAsync(ex, order, db, logger, cancellationToken);
+        }
+        catch (RabbitMQClientException ex)
+        {
+            return await HandlePublishFailureAsync(ex, order, db, logger, cancellationToken);
+        }
+
         var dto = ToOrderDto(order, menuItems);
         return Results.Created($"/orders/{order.Id}", dto);
+    }
+
+    private static async Task<IResult> HandlePublishFailureAsync(
+        Exception ex,
+        Order order,
+        AppDbContext db,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        logger.LogError(
+            ex,
+            "Không gửi được đơn {OrderId} vào hàng đợi {QueueName}",
+            order.Id,
+            MessagingNames.KitchenOrdersQueue);
+
+        order.Status = OrderStatus.Cancelled;
+        await db.SaveChangesAsync(cancellationToken);
+
+        return Results.Json(
+            new ApiError(ErrorCodes.QueueUnavailable, "Không gửi được đơn tới bếp. Vui lòng thử lại sau."),
+            statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 
     private static async Task<IResult> GetOrderByIdAsync(Guid id, AppDbContext db)
