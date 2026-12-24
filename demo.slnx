@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Client/Client.csproj" />
+    <Project Path="src/Contracts/Contracts.csproj" />
     <Project Path="src/KitchenWorker/KitchenWorker.csproj" />
     <Project Path="src/NotificationService/NotificationService.csproj" />
     <Project Path="src/OrderApi/OrderApi.csproj" />
+    <Project Path="src/Persistence/Persistence.csproj" />
   </Folder>
 </Solution>

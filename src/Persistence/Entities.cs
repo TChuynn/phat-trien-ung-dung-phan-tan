@@ -1,4 +1,4 @@
-namespace OrderApi.Data;
+namespace Persistence;
 
 public enum OrderStatus
 {

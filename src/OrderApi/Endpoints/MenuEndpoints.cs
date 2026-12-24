@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using OrderApi.Contracts;
-using OrderApi.Data;
+using Persistence;
 
 namespace OrderApi.Endpoints;
 

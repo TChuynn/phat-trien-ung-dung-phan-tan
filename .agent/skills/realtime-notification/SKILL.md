@@ -17,7 +17,7 @@ Không làm: consume RabbitMQ, logic của Kitchen Worker, đổi trạng thái 
 - Tên thông điệp server gửi xuống client: `OrderStatusChanged`.
 - Nội dung thông điệp: `OrderStatusMessage(Guid OrderId, string Status, DateTimeOffset UpdatedAt)`. `Status` là tên giá trị của `OrderStatus` (`Pending`, `Preparing`, `Ready`, `Cancelled`).
 - Tên nhóm: `order:{orderId}`, tạo bởi một hàm tĩnh duy nhất dùng chung trong `NotificationService`.
-- `Client` và `NotificationService` mỗi bên tự khai báo record của mình; không tham chiếu project của nhau.
+- Ở giai đoạn này `Client` và `NotificationService` mỗi bên tự khai báo `OrderStatusMessage` của mình (không tham chiếu project của nhau). Skill `shared-libraries` sau đó sẽ chuyển nó vào project `Contracts` dùng chung.
 
 ## Phần 1: NotificationService
 

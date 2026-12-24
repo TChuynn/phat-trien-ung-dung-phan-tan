@@ -9,7 +9,7 @@ Nguồn sự thật duy nhất là `coding-convention.md` ở thư mục gốc. 
 
 ## 1. Giữ đúng phạm vi
 - Chỉ làm đúng việc mà skill hoặc yêu cầu hiện tại nêu. Không làm trước phần của giai đoạn sau.
-- Ngoài phạm vi ở giai đoạn này: publish hoặc consume RabbitMQ, logic xử lý của Kitchen Worker, việc bếp chuyển trạng thái `Preparing`/`Ready`/`Cancelled`, xác thực, phân trang, lọc, Swagger/OpenAPI, health endpoint. SignalR chỉ được làm khi đang dùng skill `realtime-notification`.
+- Ngoài phạm vi ở mọi giai đoạn: xác thực, phân trang, lọc, Swagger/OpenAPI, health endpoint, API hủy đơn, dead-letter queue, exchange kiểu fanout/topic/headers, chạy nhiều worker. RabbitMQ, SignalR và logic của bếp chỉ được làm khi đang dùng đúng skill tương ứng (`order-api-publish`, `kitchen-worker`, `notification-consumer`, `realtime-notification`).
 - Không tạo stub, interface rỗng hay hàm "để dành sau". Phần chưa làm thì không có mặt trong mã.
 - Không đổi công nghệ đã chốt trong `coding-convention.md` (PostgreSQL + EF Core, SignalR, RabbitMQ.Client, Console App).
 
@@ -21,6 +21,7 @@ Cấm, trừ khi người dùng yêu cầu rõ:
 - Giá trị cấu hình viết cứng (connection string, host, port, URL).
 - Chuỗi ma thuật lặp lại: dùng hằng số hoặc enum.
 - Mỗi gói NuGet thêm vào phải nêu được lý do dùng trong một câu.
+- Không tạo thêm thư viện dùng chung nào ngoài `Contracts` và `Persistence` (do skill `shared-libraries` tạo).
 
 ## 3. Comment và tài liệu
 - Chỉ comment khi giải thích vì sao, không mô tả lại điều dòng mã đã nói.

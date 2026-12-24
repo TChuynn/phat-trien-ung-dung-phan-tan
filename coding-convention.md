@@ -94,6 +94,10 @@ Dữ liệu tối thiểu gồm khách hàng, món ăn, số lượng, thời đ
 | `notification-service` | .NET, ASP.NET Core Minimal API + SignalR | Nhận sự kiện đổi trạng thái từ RabbitMQ, gửi thông báo realtime đến client |
 | `rabbitmq` | RabbitMQ | Message broker |
 | `postgres` | PostgreSQL | Cơ sở dữ liệu |
+| `Contracts` | .NET class library | Tên hàng đợi và thông điệp RabbitMQ/SignalR dùng chung |
+| `Persistence` | .NET class library | Entity, `OrderStatus`, `AppDbContext` dùng chung cho order-api và kitchen-worker |
+
+Hai thư viện dùng chung không phải service và không có container; không tạo thêm thư viện dùng chung nào khác.
 
 ## C2. API (thực hiện A2)
 - Định dạng dữ liệu trao đổi qua API: JSON.
@@ -110,9 +114,13 @@ Dữ liệu tối thiểu gồm khách hàng, món ăn, số lượng, thời đ
   - `order.status.changed`: Kitchen Worker gửi, Notification Service nhận (sự kiện đổi trạng thái).
 - Thứ tự xử lý của Kitchen Worker: đơn đến trước xử lý trước (FIFO).
 - Nội dung sự kiện đổi trạng thái gồm tối thiểu: mã đơn, trạng thái mới, thời điểm thay đổi.
+- Thông điệp vào `kitchen.orders` là `KitchenOrderMessage(OrderId, OrderedAt)`; Kitchen Worker đọc chi tiết đơn từ database.
+- Thông điệp vào `order.status.changed` là `OrderStatusMessage(OrderId, Status, UpdatedAt)`, cũng là nội dung SignalR gửi xuống client (hub `/hubs/orders`, thông điệp `OrderStatusChanged`, nhóm `order:{id}`).
+- Hàng đợi khai báo bền, thông điệp persistent, consumer ack thủ công, Kitchen Worker prefetch 1. Dùng `RabbitMQ.Client` bản 7.x với API bất đồng bộ.
 
 ## C5. Nghiệp vụ
-- Luồng trạng thái: đơn mới tạo ở `Pending` → Kitchen Worker chuyển sang `Preparing` → chuyển sang `Ready`. Trạng thái `Cancelled` dùng cho đơn bị hủy.
+- Luồng trạng thái: đơn mới tạo ở `Pending` → Kitchen Worker chuyển sang `Preparing` → chuyển sang `Ready`; thời gian chế biến được mô phỏng cố định 5 giây.
+- `Cancelled` chỉ được đặt khi Order API lưu đơn xong nhưng không gửi được vào RabbitMQ; khi đó `POST /orders` trả `503` với `ApiError` mã `QUEUE_UNAVAILABLE`.
 
 ## C6. Cơ sở dữ liệu (thực hiện A4)
 - Dùng **PostgreSQL**, chạy trong container, truy cập bằng **Entity Framework Core** với provider `Npgsql.EntityFrameworkCore.PostgreSQL`.
@@ -121,6 +129,7 @@ Dữ liệu tối thiểu gồm khách hàng, món ăn, số lượng, thời đ
   - `Orders`: mã đơn, tên khách hàng, thời điểm đặt, trạng thái.
   - `OrderItems`: mã đơn, mã món, số lượng.
 - Order API và Kitchen Worker cùng truy cập database này. Notification Service không truy cập database.
+- Entity và `AppDbContext` nằm trong project `Persistence` dùng chung. Chỉ Order API tạo schema và seed; Kitchen Worker chờ schema sẵn sàng rồi mới nhận đơn.
 - Dữ liệu món ăn mẫu được seed khi khởi động để `GET /menu` có dữ liệu.
 
 ## C7. Quản lý mã nguồn (thực hiện A5)
@@ -158,6 +167,7 @@ Dữ liệu tối thiểu gồm khách hàng, món ăn, số lượng, thời đ
 - Kitchen Worker và Notification Service chỉ xác nhận (ack) tin nhắn sau khi xử lý xong.
 - Các service tự thử kết nối lại RabbitMQ và PostgreSQL khi khởi động hoặc khi mất kết nối, thay vì thoát ngay.
 - Container cấu hình tự khởi động lại (`restart: unless-stopped`) và `depends_on` kèm healthcheck cho `postgres` và `rabbitmq`.
+- Kitchen Worker xử lý lặp an toàn: chỉ bỏ qua đơn đã `Ready` hoặc `Cancelled`; lỗi tạm thời thì chờ 5 giây rồi trả thông điệp về hàng đợi.
 
 ---
 

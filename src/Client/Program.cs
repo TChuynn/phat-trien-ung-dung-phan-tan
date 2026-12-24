@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using Client;
+using Contracts;
 using Microsoft.AspNetCore.SignalR.Client;
 
 const string StatusReady = "Ready";

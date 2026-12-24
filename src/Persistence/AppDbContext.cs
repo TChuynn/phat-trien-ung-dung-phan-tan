@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace OrderApi.Data;
+namespace Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
